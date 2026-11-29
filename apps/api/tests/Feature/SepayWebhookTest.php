@@ -169,9 +169,19 @@ class SepayWebhookTest extends TestCase
             'total_bookings' => 5,
         ]);
 
+        $tourist = User::create([
+            'email' => 'wh-tourist-'.uniqid().'@test.com',
+            'password' => bcrypt('password'),
+            'role' => UserRole::Tourist->value,
+            'status' => 'active',
+        ]);
+
         $booking = Booking::create([
             'booking_code' => 'STB-20261124-WH'.strtoupper(substr(uniqid(), -4)),
             'qr_checkin_token' => 'QR-'.uniqid(),
+            'user_id' => $tourist->id,
+            'check_in_date' => now()->addDays(3)->toDateString(),
+            'check_out_date' => now()->addDays(5)->toDateString(),
             'service_id' => $service->id,
             'provider_id' => $provider->id,
             'start_date' => now()->addDays(3)->format('Y-m-d'),
