@@ -17,7 +17,6 @@ import AdminBookingsPage from "../features/admin/pages/AdminBookingsPage";
 import AdminWithdrawalsPage from "../features/admin/pages/AdminWithdrawalsPage";
 import ProviderDashboardPage from "../features/provider/pages/ProviderDashboardPage";
 import ProviderBookingsPage from "../features/provider/pages/ProviderBookingsPage";
-import ProviderQrCheckinPage from "../features/provider/pages/ProviderQrCheckinPage";
 import ProviderWalletPage from "../features/provider/pages/ProviderWalletPage";
 import ProviderReviewsPage from "../features/provider/pages/ProviderReviewsPage";
 import ProviderProfilePage from "../features/provider/pages/ProviderProfilePage";
@@ -341,14 +340,6 @@ export default function AppRouter() {
         />
 
         {/* 3b. Đối soát vé QR Check-in (Provider) */}
-        <Route
-          path="/provider/qr-checkin"
-          element={
-            <ProtectedRoute allowedRoles={["provider", "admin"]}>
-              <ProviderQrCheckinPage />
-            </ProtectedRoute>
-          }
-        />
 
         {/* 3c. Ví doanh thu & Quyết toán (Provider) */}
         <Route
