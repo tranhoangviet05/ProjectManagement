@@ -144,9 +144,11 @@ class SepayPaymentTest extends TestCase
             'address' => 'Đà Nẵng',
         ]);
 
-        $depositPolicy = ServicePolicy::where('slug', 'dat-coc-giu-cho-30')->first();
-        if ($depositPolicy) {
-            $service->policies()->sync([$depositPolicy->id]);
+        if (class_exists(ServicePolicy::class)) {
+            $depositPolicy = ServicePolicy::where('slug', 'dat-coc-giu-cho-30')->first();
+            if ($depositPolicy) {
+                $service->policies()->sync([$depositPolicy->id]);
+            }
         }
 
         return Booking::create([
