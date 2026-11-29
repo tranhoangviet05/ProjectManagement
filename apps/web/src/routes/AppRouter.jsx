@@ -11,7 +11,6 @@ import AdminServiceModerationPage from "../features/admin/pages/AdminServiceMode
 import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
 import AdminCouponsPage from "../features/admin/pages/AdminCouponsPage";
 import AdminSettingsPage from "../features/admin/pages/AdminSettingsPage";
-import AdminCampaignsPage from "../features/admin/pages/AdminCampaignsPage";
 import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
 import ProviderDashboardPage from "../features/provider/pages/ProviderDashboardPage";
 import ProviderProfilePage from "../features/provider/pages/ProviderProfilePage";
@@ -216,11 +215,6 @@ export default function AppRouter() {
         />
 
         {/* 5b. Chương trình khuyến mãi ngày lễ (Task #67) */}
-        <Route
-          path="/admin/campaigns"
-          element={
-            <ProtectedRoute allowedRoles={["admin"]}>
-              <AdminCampaignsPage />
             </ProtectedRoute>
           }
         />
