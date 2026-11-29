@@ -214,11 +214,6 @@ export default function AppRouter() {
           }
         />
 
-        {/* 5b. Chương trình khuyến mãi ngày lễ (Task #67) */}
-            </ProtectedRoute>
-          }
-        />
-
         {/* 6. Cấu hình Hệ thống: Điểm đến, Danh mục, Loại hình (Task #54) */}
         <Route
           path="/admin/settings"
