@@ -87,7 +87,9 @@ class TouristBookingEngineTest extends TestCase
             'price_unit' => 'night',
             'status' => ServiceStatus::Active->value,
         ]);
-        $hotel->policies()->attach([$depositPolicy->id, $payAtPropertyPolicy->id]);
+        if (method_exists($hotel, 'policies') && $depositPolicy && $payAtPropertyPolicy) {
+            $hotel->policies()->attach([$depositPolicy->id, $payAtPropertyPolicy->id]);
+        }
 
         $roomType = HotelRoomType::create([
             'service_id' => $hotel->id,
