@@ -154,6 +154,8 @@ class SepayPaymentTest extends TestCase
         return Booking::create([
             'booking_code' => 'STB-20261124-'.strtoupper(substr(uniqid(), -6)),
             'qr_checkin_token' => 'QR-'.uniqid(),
+            'check_in_date' => now()->addDays(3)->toDateString(),
+            'check_out_date' => now()->addDays(5)->toDateString(),
             'user_id' => $userId,
             'service_id' => $service->id,
             'provider_id' => $provider->id,
