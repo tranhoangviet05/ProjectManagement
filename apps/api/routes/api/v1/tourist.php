@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Public\CatalogController;
+use App\Http\Controllers\Api\V1\Tourist\TouristBookingController;
+use App\Http\Controllers\Api\V1\Tourist\TouristPaymentController;
 use App\Http\Controllers\Api\V1\Tourist\TouristProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,3 +14,16 @@ Route::get('/ping', function () {
 // ── Tourist Profile Endpoints ───────────────────────────────────
 Route::get('/profile', [TouristProfileController::class, 'show']);
 Route::put('/profile', [TouristProfileController::class, 'update']);
+
+// ── Tourist Booking Engine Endpoints ────────────────────────────
+Route::prefix('bookings')->group(function () {
+    Route::get('/', [TouristBookingController::class, 'index']);
+    Route::post('/preview', [TouristBookingController::class, 'preview']);
+    Route::post('/', [TouristBookingController::class, 'store']);
+    Route::get('/{id}', [TouristBookingController::class, 'show'])->whereNumber('id');
+    Route::post('/{id}/cancel', [TouristBookingController::class, 'cancel'])->whereNumber('id');
+    Route::post('/{id}/payment/sepay', [TouristPaymentController::class, 'createSepayQr'])->whereNumber('id');
+    Route::get('/{id}/payment/status', [TouristPaymentController::class, 'paymentStatus'])->whereNumber('id');
+});
+
+Route::get('/coupons', [CatalogController::class, 'coupons']);
