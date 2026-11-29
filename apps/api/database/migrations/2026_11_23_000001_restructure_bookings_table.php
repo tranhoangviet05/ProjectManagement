@@ -46,11 +46,17 @@ return new class extends Migration
 
         // 3. Bổ sung các cột mới: service_promotion_id, quantity, duration_units, 2 loại giảm giá, cọc 0%/30%/100%, giữ chỗ 10p, metadata
         Schema::table('bookings', function (Blueprint $table) {
-            $table->foreignId('service_promotion_id')
-                ->nullable()
-                ->after('room_type_id')
-                ->constrained('service_promotions')
-                ->nullOnDelete();
+            if (Schema::hasTable('service_promotions')) {
+                $table->foreignId('service_promotion_id')
+                    ->nullable()
+                    ->after('room_type_id')
+                    ->constrained('service_promotions')
+                    ->nullOnDelete();
+            } else {
+                $table->unsignedBigInteger('service_promotion_id')
+                    ->nullable()
+                    ->after('room_type_id');
+            }
 
             $table->unsignedInteger('quantity')->default(1)->after('end_date');
             $table->unsignedInteger('duration_units')->default(1)->after('quantity');
