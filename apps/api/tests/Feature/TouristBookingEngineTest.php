@@ -52,25 +52,29 @@ class TouristBookingEngineTest extends TestCase
             'applicable_types' => ['hotel', 'homestay'],
         ]);
 
-        $depositPolicy = ServicePolicy::firstOrCreate(
-            ['slug' => 'dat-coc-giu-cho-30'],
-            [
-                'name' => 'Đặt cọc giữ chỗ 30%',
-                'category' => 'payment',
-                'applicable_types' => ['hotel', 'homestay'],
-                'is_active' => true,
-            ]
-        );
+        $depositPolicy = null;
+        $payAtPropertyPolicy = null;
+        if (class_exists(ServicePolicy::class)) {
+            $depositPolicy = ServicePolicy::firstOrCreate(
+                ['slug' => 'dat-coc-giu-cho-30'],
+                [
+                    'name' => 'Đặt cọc giữ chỗ 30%',
+                    'category' => 'payment',
+                    'applicable_types' => ['hotel', 'homestay'],
+                    'is_active' => true,
+                ]
+            );
 
-        $payAtPropertyPolicy = ServicePolicy::firstOrCreate(
-            ['slug' => 'thanh-toan-khi-nhan-phong'],
-            [
-                'name' => 'Thanh toán khi nhận phòng / sử dụng dịch vụ',
-                'category' => 'payment',
-                'applicable_types' => ['hotel', 'homestay', 'vehicle'],
-                'is_active' => true,
-            ]
-        );
+            $payAtPropertyPolicy = ServicePolicy::firstOrCreate(
+                ['slug' => 'thanh-toan-khi-nhan-phong'],
+                [
+                    'name' => 'Thanh toán khi nhận phòng / sử dụng dịch vụ',
+                    'category' => 'payment',
+                    'applicable_types' => ['hotel', 'homestay', 'vehicle'],
+                    'is_active' => true,
+                ]
+            );
+        }
 
         $hotel = Service::create([
             'provider_id' => $provider->id,
