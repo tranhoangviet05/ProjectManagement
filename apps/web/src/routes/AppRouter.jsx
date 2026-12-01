@@ -7,14 +7,15 @@ import PlatformUnsupportedPage from "../features/auth/pages/PlatformUnsupportedP
 import ProviderOnboardingPage from "../features/provider/pages/ProviderOnboardingPage";
 import AdminDashboardPage from "../features/admin/pages/AdminDashboardPage";
 import AdminProviderKycPage from "../features/admin/pages/AdminProviderKycPage";
-import AdminCouponsPage from "../features/admin/pages/AdminCouponsPage";
-import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
-import AdminSettingsPage from "../features/admin/pages/AdminSettingsPage";
 import AdminServiceModerationPage from "../features/admin/pages/AdminServiceModerationPage";
 import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
+import AdminCouponsPage from "../features/admin/pages/AdminCouponsPage";
+import AdminSettingsPage from "../features/admin/pages/AdminSettingsPage";
+import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
 import ProviderDashboardPage from "../features/provider/pages/ProviderDashboardPage";
 import ProviderProfilePage from "../features/provider/pages/ProviderProfilePage";
 import ServiceManagementPage from "../features/provider/pages/ServiceManagementPage";
+import ProviderCampaignsPage from "../features/provider/pages/ProviderCampaignsPage";
 import ServiceAvailabilityPage from "../features/provider/pages/ServiceAvailabilityPage";
 import NotFoundPage from "../features/common/pages/NotFoundPage";
 import Typography from "../components/ui/Typography";
@@ -213,7 +214,7 @@ export default function AppRouter() {
           }
         />
 
-        {/* 6. Cấu hình Hệ thống: Điểm đến, Danh mục & Loại hình kinh doanh (Task #54) */}
+        {/* 6. Cấu hình Hệ thống: Điểm đến, Danh mục, Loại hình (Task #54) */}
         <Route
           path="/admin/settings"
           element={
@@ -232,6 +233,8 @@ export default function AppRouter() {
             </ProtectedRoute>
           }
         />
+
+        {/* 8. Giám sát Đơn đặt chỗ & Đối soát Ví (Task #56) */}
 
         {/* Route mặc định cho /admin -> Chuyển về /admin/dashboard */}
         <Route
@@ -268,6 +271,16 @@ export default function AppRouter() {
           element={
             <ProtectedRoute allowedRoles={["provider", "admin"]}>
               <ServiceManagementPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 2c. Tham gia Chương trình khuyến mãi ngày lễ (Task #68) */}
+        <Route
+          path="/provider/campaigns"
+          element={
+            <ProtectedRoute allowedRoles={["provider", "admin"]}>
+              <ProviderCampaignsPage />
             </ProtectedRoute>
           }
         />
