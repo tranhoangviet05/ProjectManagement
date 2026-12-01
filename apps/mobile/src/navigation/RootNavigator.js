@@ -6,13 +6,7 @@ import PlatformUnsupportedScreen from "../features/auth/screens/PlatformUnsuppor
 import TouristTabsNavigator from "./TouristTabsNavigator";
 import ServiceSearchScreen from "../features/explore/screens/ServiceSearchScreen";
 import AllLocationsScreen from "../features/explore/screens/AllLocationsScreen";
-import HolidayCampaignsScreen from "../features/explore/screens/HolidayCampaignsScreen";
 import RoomTypeDetailScreen from "../features/explore/screens/RoomTypeDetailScreen";
-import BookingCheckoutScreen from "../features/booking/screens/BookingCheckoutScreen";
-import BookingDetailScreen from "../features/booking/screens/BookingDetailScreen";
-import SepayPaymentScreen from "../features/booking/screens/SepayPaymentScreen";
-import PaymentSuccessScreen from "../features/booking/screens/PaymentSuccessScreen";
-import ProfileScreen from "../features/tourist/screens/ProfileScreen";
 import ToursScreen from "../features/tour/screens/ToursScreen";
 import DetailScreen from "../features/tour/screens/DetailScreen";
 
@@ -45,7 +39,6 @@ export default function RootNavigator() {
       <Stack.Screen name="TouristMainTabs" component={TouristTabsNavigator} />
       <Stack.Screen name="ServiceSearch" component={ServiceSearchScreen} />
       <Stack.Screen name="AllLocations" component={AllLocationsScreen} />
-      <Stack.Screen name="HolidayCampaigns" component={HolidayCampaignsScreen} />
       <Stack.Screen
         name="Tours"
         component={ToursScreen}
@@ -57,27 +50,6 @@ export default function RootNavigator() {
         component={RoomTypeDetailScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name="BookingCheckout"
-        component={BookingCheckoutScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="BookingDetail"
-        component={BookingDetailScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="SepayPayment"
-        component={SepayPaymentScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="PaymentSuccess"
-        component={PaymentSuccessScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Auth" component={AuthScreen} />
     </Stack.Navigator>
   );
