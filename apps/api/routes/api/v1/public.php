@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Api\V1\Public\PublicServiceController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Media\MediaController;
 use App\Http\Controllers\Api\V1\Public\CatalogController;
@@ -41,4 +41,7 @@ Route::prefix('public')->group(function () {
     Route::get('/categories', [CatalogController::class, 'categories']);
     Route::get('/locations', [CatalogController::class, 'locations']);
     Route::get('/business-types', [CatalogController::class, 'businessTypes']);
+    Route::get('/services', [PublicServiceController::class, 'index']);
+    Route::get('/services/{id}', [PublicServiceController::class, 'show'])->whereNumber('id');
+    Route::get('/posts/featured', [PublicPostController::class, 'featured']);
 });
