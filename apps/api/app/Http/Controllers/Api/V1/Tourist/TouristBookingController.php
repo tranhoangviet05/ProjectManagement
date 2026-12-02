@@ -8,15 +8,13 @@ use App\Http\Requests\Tourist\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Review;
 use App\Services\BookingService;
-use App\Services\EscrowService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class TouristBookingController extends Controller
 {
     public function __construct(
-        private readonly BookingService $bookingService,
-        private readonly EscrowService $escrowService
+        private readonly BookingService $bookingService
     ) {}
 
     /**
@@ -345,7 +343,14 @@ class TouristBookingController extends Controller
             ], 404);
         }
 
-        $result = $this->escrowService->confirmCheckInByTourist($request->user(), $booking);
+        if (! class_exists(\App\Services\EscrowService::class)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Module Escrow chưa được kích hoạt.',
+            ], 503);
+        }
+
+        $result = app(\App\Services\EscrowService::class)->confirmCheckInByTourist($request->user(), $booking);
 
         return response()->json([
             'success' => true,

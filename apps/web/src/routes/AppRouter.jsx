@@ -10,12 +10,16 @@ import AdminProviderKycPage from "../features/admin/pages/AdminProviderKycPage";
 import AdminServiceModerationPage from "../features/admin/pages/AdminServiceModerationPage";
 import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
 import AdminCouponsPage from "../features/admin/pages/AdminCouponsPage";
+import AdminCampaignsPage from "../features/admin/pages/AdminCampaignsPage";
 import AdminSettingsPage from "../features/admin/pages/AdminSettingsPage";
 import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
+import AdminBookingsPage from "../features/admin/pages/AdminBookingsPage";
 import ProviderDashboardPage from "../features/provider/pages/ProviderDashboardPage";
+import ProviderBookingsPage from "../features/provider/pages/ProviderBookingsPage";
 import ProviderReviewsPage from "../features/provider/pages/ProviderReviewsPage";
 import ProviderProfilePage from "../features/provider/pages/ProviderProfilePage";
 import ServiceManagementPage from "../features/provider/pages/ServiceManagementPage";
+import ProviderCampaignsPage from "../features/provider/pages/ProviderCampaignsPage";
 import ServiceAvailabilityPage from "../features/provider/pages/ServiceAvailabilityPage";
 import NotFoundPage from "../features/common/pages/NotFoundPage";
 import Typography from "../components/ui/Typography";
@@ -215,6 +219,17 @@ export default function AppRouter() {
         />
 
         {/* 5b. Chương trình khuyến mãi ngày lễ (Task #67) */}
+<<<<<<< HEAD
+=======
+        <Route
+          path="/admin/campaigns"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminCampaignsPage />
+            </ProtectedRoute>
+          }
+        />
+>>>>>>> origin/main
 
         {/* 6. Cấu hình Hệ thống: Điểm đến, Danh mục, Loại hình (Task #54) */}
         <Route
@@ -237,8 +252,19 @@ export default function AppRouter() {
         />
 
         {/* 8. Giám sát Đơn đặt chỗ & Đối soát Ví (Task #56) */}
+<<<<<<< HEAD
 
         {/* 9. Chi trả & Đối soát Rút tiền Nhà cung cấp dịch vụ (Task #30) */}
+=======
+        <Route
+          path="/admin/bookings"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminBookingsPage />
+            </ProtectedRoute>
+          }
+        />
+>>>>>>> origin/main
 
         {/* Route mặc định cho /admin -> Chuyển về /admin/dashboard */}
         <Route
@@ -280,6 +306,14 @@ export default function AppRouter() {
         />
 
         {/* 2c. Tham gia Chương trình khuyến mãi ngày lễ (Task #68) */}
+        <Route
+          path="/provider/campaigns"
+          element={
+            <ProtectedRoute allowedRoles={["provider", "admin"]}>
+              <ProviderCampaignsPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* 2b. Cấu hình Lịch phục vụ & Bảng giá theo ngày (task17) */}
         <Route
@@ -292,10 +326,14 @@ export default function AppRouter() {
         />
 
         {/* 3. Đơn đặt chỗ của khách (Provider) */}
-
-        {/* 3b. Đối soát vé QR Check-in (Provider) */}
-
-        {/* 3c. Ví doanh thu & Quyết toán (Provider) */}
+        <Route
+          path="/provider/bookings"
+          element={
+            <ProtectedRoute allowedRoles={["provider", "admin"]}>
+              <ProviderBookingsPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* 3d. Quản lý Đánh giá từ du khách (EPIC #31) */}
         <Route

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Public\CatalogController;
 use App\Http\Controllers\Api\V1\Tourist\TouristBookingController;
 use App\Http\Controllers\Api\V1\Tourist\TouristPaymentController;
 use App\Http\Controllers\Api\V1\Tourist\TouristProfileController;
@@ -29,5 +28,3 @@ Route::prefix('bookings')->group(function () {
     Route::post('/{id}/payment/sepay', [TouristPaymentController::class, 'createSepayQr'])->whereNumber('id');
     Route::get('/{id}/payment/status', [TouristPaymentController::class, 'paymentStatus'])->whereNumber('id');
 });
-
-Route::get('/coupons', [CatalogController::class, 'coupons']);
