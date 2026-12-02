@@ -14,7 +14,6 @@ class SepayService
 {
     public function __construct(
         private readonly BookingService $bookingService,
-        private readonly EscrowService $escrowService,
         private readonly ProviderWalletService $providerWalletService
     ) {}
 
@@ -330,8 +329,10 @@ class SepayService
                 Service::where('id', $booking->service_id)->increment('total_bookings');
             }
 
-            // 7. Tạm khóa tiền cọc vào locked_balance ví Provider (Escrow)
-            $this->escrowService->lockDepositOnPayment($booking);
+            // 7. Tạm khóa tiền cọc vào locked_balance ví Provider (Escrow) nếu module Escrow đã được cài
+            if (class_exists(EscrowService::class)) {
+                app(EscrowService::class)->lockDepositOnPayment($booking);
+            }
 
             return [
                 'processed' => true,
