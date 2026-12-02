@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Public\PublicServiceController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Media\MediaController;
 use App\Http\Controllers\Api\V1\Public\CatalogController;
+use App\Http\Controllers\Api\V1\Public\PublicServiceController;
 use Illuminate\Support\Facades\Route;
 
 // Public & authentication routes: /api/v1/...
