@@ -46,6 +46,8 @@ Route::prefix('public')->group(function () {
     Route::get('/categories', [CatalogController::class, 'categories']);
     Route::get('/locations', [CatalogController::class, 'locations']);
     Route::get('/business-types', [CatalogController::class, 'businessTypes']);
+    Route::get('/amenities', [CatalogController::class, 'amenities']);
+    Route::get('/inclusions', [CatalogController::class, 'inclusions']);
     Route::get('/policies', [CatalogController::class, 'policies']);
     Route::get('/campaigns', [CatalogController::class, 'campaigns']);
     Route::get('/services', [PublicServiceController::class, 'index']);
