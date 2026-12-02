@@ -10,10 +10,12 @@ import AdminProviderKycPage from "../features/admin/pages/AdminProviderKycPage";
 import AdminServiceModerationPage from "../features/admin/pages/AdminServiceModerationPage";
 import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
 import AdminCouponsPage from "../features/admin/pages/AdminCouponsPage";
+import AdminCampaignsPage from "../features/admin/pages/AdminCampaignsPage";
 import AdminSettingsPage from "../features/admin/pages/AdminSettingsPage";
 import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
 import AdminBookingsPage from "../features/admin/pages/AdminBookingsPage";
 import ProviderDashboardPage from "../features/provider/pages/ProviderDashboardPage";
+import ProviderBookingsPage from "../features/provider/pages/ProviderBookingsPage";
 import ProviderProfilePage from "../features/provider/pages/ProviderProfilePage";
 import ServiceManagementPage from "../features/provider/pages/ServiceManagementPage";
 import ProviderCampaignsPage from "../features/provider/pages/ProviderCampaignsPage";
@@ -215,6 +217,16 @@ export default function AppRouter() {
           }
         />
 
+        {/* 5b. Chương trình khuyến mãi ngày lễ (Task #67) */}
+        <Route
+          path="/admin/campaigns"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminCampaignsPage />
+            </ProtectedRoute>
+          }
+        />
+
         {/* 6. Cấu hình Hệ thống: Điểm đến, Danh mục, Loại hình (Task #54) */}
         <Route
           path="/admin/settings"
@@ -304,7 +316,17 @@ export default function AppRouter() {
           }
         />
 
-        {/* 3. Bảng điều hành tổng quan */}
+        {/* 3. Đơn đặt chỗ của khách (Provider) */}
+        <Route
+          path="/provider/bookings"
+          element={
+            <ProtectedRoute allowedRoles={["provider", "admin"]}>
+              <ProviderBookingsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 4. Bảng điều hành tổng quan */}
         <Route
           path="/provider/dashboard"
           element={

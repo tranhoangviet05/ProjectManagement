@@ -6,7 +6,13 @@ import PlatformUnsupportedScreen from "../features/auth/screens/PlatformUnsuppor
 import TouristTabsNavigator from "./TouristTabsNavigator";
 import ServiceSearchScreen from "../features/explore/screens/ServiceSearchScreen";
 import AllLocationsScreen from "../features/explore/screens/AllLocationsScreen";
+import HolidayCampaignsScreen from "../features/explore/screens/HolidayCampaignsScreen";
 import RoomTypeDetailScreen from "../features/explore/screens/RoomTypeDetailScreen";
+import BookingCheckoutScreen from "../features/booking/screens/BookingCheckoutScreen";
+import BookingDetailScreen from "../features/booking/screens/BookingDetailScreen";
+import SepayPaymentScreen from "../features/booking/screens/SepayPaymentScreen";
+import PaymentSuccessScreen from "../features/booking/screens/PaymentSuccessScreen";
+import ProfileScreen from "../features/tourist/screens/ProfileScreen";
 import ToursScreen from "../features/tour/screens/ToursScreen";
 import DetailScreen from "../features/tour/screens/DetailScreen";
 
@@ -14,9 +20,9 @@ const Stack = createNativeStackNavigator();
 
 /**
  * Điều hướng gốc ứng dụng Mobile:
- * - Khách chưa đăng nhập: AuthScreen
- * - Khách du lịch (tourist): TouristWorkspace & luồng khám phá tour
- * - Quản trị viên (admin) hoặc Nhà cung cấp (provider): Màn hình 404 PlatformUnsupportedScreen
+ * - Mặc định mở thẳng Trang chủ (TouristTabsNavigator — Tab Tìm kiếm) cho cả Khách vãng lai (Guest) và Du khách (tourist).
+ * - Khách vãng lai có thể chủ động bấm Đăng nhập / Đăng ký bất cứ lúc nào (stack Auth).
+ * - Quản trị viên (admin) hoặc Nhà cung cấp (provider) sau khi đăng nhập sẽ chuyển sang PlatformUnsupportedScreen.
  */
 export default function RootNavigator() {
   const { isAuthenticated, role } = useAuth();

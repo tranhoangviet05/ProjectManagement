@@ -6,22 +6,33 @@ use App\Enums\ServiceStatus;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessType;
 use App\Models\Category;
+use App\Models\HolidayCampaign;
 use App\Models\Location;
+use App\Models\ServicePolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CatalogController extends Controller
 {
     /**
-     * Lấy danh sách danh mục dịch vụ du lịch.
+     * Lấy danh sách danh mục dịch vụ du lịch (hỗ trợ lọc theo ?type=hotel|homestay|tour|vehicle|train).
      */
-    public function categories(): JsonResponse
+    public function categories(Request $request): JsonResponse
     {
-        $categories = Category::query()->orderBy('id')->get();
+        $type = trim((string) $request->query('type', ''));
+
+        $query = Category::query()->orderBy('id');
+
+        if ($type !== '') {
+            $query->where(function ($sub) use ($type) {
+                $sub->whereJsonContains('applicable_types', $type)
+                    ->orWhereJsonLength('applicable_types', 0);
+            });
+        }
 
         return response()->json([
             'success' => true,
-            'data' => $categories,
+            'data' => $query->get(),
         ]);
     }
 
@@ -62,6 +73,45 @@ class CatalogController extends Controller
         return response()->json([
             'success' => true,
             'data' => $businessTypes,
+        ]);
+    }
+
+    /**
+     * Lấy danh sách chính sách dịch vụ hệ thống (lọc theo type/service_type).
+     */
+    public function policies(Request $request): JsonResponse
+    {
+        $type = trim((string) ($request->query('type') ?? $request->query('service_type') ?? ''));
+
+        $query = ServicePolicy::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name');
+
+        if ($type !== '') {
+            $query->whereJsonContains('applicable_types', $type);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $query->get(),
+        ]);
+    }
+
+    /**
+     * Lấy danh sách chương trình khuyến mãi ngày lễ đang áp dụng.
+     */
+    public function campaigns(): JsonResponse
+    {
+        $campaigns = HolidayCampaign::query()
+            ->currentlyActive()
+            ->orderByDesc('priority')
+            ->orderByDesc('starts_at')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $campaigns,
         ]);
     }
 }

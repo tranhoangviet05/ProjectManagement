@@ -66,6 +66,12 @@ Route::prefix('services')->group(function () {
     Route::delete('/{serviceId}/room-types/{roomTypeId}', [HotelRoomTypeController::class, 'destroy']);
 });
 
+// ── Provider Booking Management (Task #27) ──────────────────────
+Route::prefix('bookings')->group(function () {
+    Route::get('/', [ProviderBookingController::class, 'index']);
+    Route::get('/{id}', [ProviderBookingController::class, 'show'])->whereNumber('id');
+});
+
 // ── Provider Holiday Campaigns Opt-in (Task #68) ──────────────
 Route::prefix('campaigns')->group(function () {
     Route::get('/', [ProviderCampaignController::class, 'index']);
