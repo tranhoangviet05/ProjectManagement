@@ -1,12 +1,9 @@
 <?php
 
 namespace Tests\Feature;
-
 use App\Enums\ProviderStatus;
 use App\Enums\ServiceStatus;
 use App\Models\Location;
-use App\Models\Post;
-use App\Models\PostMedia;
 use App\Models\ProviderProfile;
 use App\Models\Service;
 use App\Models\User;
