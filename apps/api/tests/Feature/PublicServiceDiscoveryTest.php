@@ -72,7 +72,6 @@ class PublicServiceDiscoveryTest extends TestCase
         $this->assertTrue($ids->contains($activeHoiAn->id));
         $this->assertFalse($ids->contains($pendingService->id));
 
-<<<<<<< HEAD
         // Xem chi tiết dịch vụ active -> 200 với đầy đủ thông tin, dịch vụ pending -> 404
         $detailRes = $this->getJson('/api/v1/public/services/'.$activeHoiAn->id);
         $detailRes->assertStatus(200)
@@ -95,43 +94,4 @@ class PublicServiceDiscoveryTest extends TestCase
             ]);
         $this->getJson('/api/v1/public/services/'.$pendingService->id)->assertStatus(404);
     }
-=======
-        // Xem chi tiết dịch vụ active -> 200, dịch vụ pending -> 404
-        $this->getJson('/api/v1/public/services/'.$activeHoiAn->id)->assertStatus(200);
-        $this->getJson('/api/v1/public/services/'.$pendingService->id)->assertStatus(404);
-    }
-
-    public function test_public_featured_posts_excludes_hidden_and_private_posts(): void
-    {
-        $publicPost = Post::create([
-            'user_id' => $this->touristUser->id,
-            'content' => 'Review hoàng hôn bán đảo Sơn Trà siêu đẹp!',
-            'location_name' => 'Đà Nẵng',
-            'visibility' => 'public',
-            'is_hidden' => false,
-            'likes_count' => 42,
-        ]);
-
-        PostMedia::create([
-            'post_id' => $publicPost->id,
-            'url' => 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800',
-            'type' => 'image',
-            'sort_order' => 0,
-        ]);
-
-        $hiddenPost = Post::create([
-            'user_id' => $this->touristUser->id,
-            'content' => 'Bài viết bị ẩn vì vi phạm.',
-            'visibility' => 'public',
-            'is_hidden' => true,
-        ]);
-
-        $res = $this->getJson('/api/v1/public/posts/featured');
-        $res->assertStatus(200)->assertJsonPath('success', true);
-
-        $ids = collect($res->json('data'))->pluck('id');
-        $this->assertTrue($ids->contains($publicPost->id));
-        $this->assertFalse($ids->contains($hiddenPost->id));
-    }
->>>>>>> 65b687a (feat(api): bo sung public discovery api cho dich vu va bai dang noi bat)
 }
