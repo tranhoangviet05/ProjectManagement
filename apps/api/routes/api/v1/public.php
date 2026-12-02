@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Media\MediaController;
 use App\Http\Controllers\Api\V1\Public\CatalogController;
+use App\Http\Controllers\Api\V1\Public\PublicServiceController;
 use Illuminate\Support\Facades\Route;
 
 // Public & authentication routes: /api/v1/...
@@ -41,4 +42,7 @@ Route::prefix('public')->group(function () {
     Route::get('/categories', [CatalogController::class, 'categories']);
     Route::get('/locations', [CatalogController::class, 'locations']);
     Route::get('/business-types', [CatalogController::class, 'businessTypes']);
+    Route::get('/services', [PublicServiceController::class, 'index']);
+    Route::get('/services/{id}', [PublicServiceController::class, 'show'])->whereNumber('id');
+    Route::get('/posts/featured', [PublicPostController::class, 'featured']);
 });
