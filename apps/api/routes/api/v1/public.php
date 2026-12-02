@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Media\MediaController;
 use App\Http\Controllers\Api\V1\Public\CatalogController;
 use App\Http\Controllers\Api\V1\Public\PublicPostController;
 use App\Http\Controllers\Api\V1\Public\PublicServiceController;
+use App\Http\Controllers\Api\V1\Tourist\TouristBookingController;
 use Illuminate\Support\Facades\Route;
 
 // Public & authentication routes: /api/v1/...
@@ -48,4 +49,9 @@ Route::prefix('public')->group(function () {
     Route::get('/services', [PublicServiceController::class, 'index']);
     Route::get('/services/{id}', [PublicServiceController::class, 'show'])->whereNumber('id');
     Route::get('/posts/featured', [PublicPostController::class, 'featured']);
+
+    // Đặt chỗ & Tra cứu không cần đăng nhập (Guest Checkout - Task #22)
+    Route::post('/bookings/preview', [TouristBookingController::class, 'preview']);
+    Route::post('/bookings', [TouristBookingController::class, 'store']);
+    Route::get('/bookings/{bookingCode}', [TouristBookingController::class, 'lookupByCode']);
 });
