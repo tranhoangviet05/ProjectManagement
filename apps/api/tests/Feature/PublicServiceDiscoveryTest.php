@@ -9,10 +9,13 @@ use App\Models\ProviderProfile;
 use App\Models\Service;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class PublicServiceDiscoveryTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected ProviderProfile $approvedProvider;
 
     protected User $touristUser;
