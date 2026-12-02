@@ -87,3 +87,11 @@ Route::prefix('bookings')->group(function () {
     Route::get('/', [AdminBookingController::class, 'index']);
     Route::get('/{id}', [AdminBookingController::class, 'show']);
 });
+
+// Phân hệ Tổng quan Vận hành & Giám sát Đơn đặt chỗ / Đối soát Ví (Task #56)
+Route::get('/dashboard', [AdminDashboardController::class, 'overview']);
+Route::get('/dashboard/chart', [AdminDashboardController::class, 'chart']);
+Route::prefix('bookings')->group(function () {
+    Route::get('/', [AdminBookingController::class, 'index']);
+    Route::get('/{id}', [AdminBookingController::class, 'show']);
+});
