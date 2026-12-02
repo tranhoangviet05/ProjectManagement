@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react-native";
 import AppText from "../../../components/common/AppText";
+import { resolveMediaUrl } from "../../../lib/apiClient";
 import { colors, radius, spacing, touchTarget } from "../../../theme/tokens";
 import { formatCurrencyVnd } from "../models/exploreModel";
 
@@ -29,19 +30,25 @@ export default function RoomTypeDetailScreen({ navigation, route }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const images = useMemo(() => {
-    const roomImgs = Array.isArray(room.images) ? room.images.filter(Boolean) : [];
+    const roomImgs = Array.isArray(room.images)
+      ? room.images.map((u) => resolveMediaUrl(u)).filter(Boolean)
+      : [];
     if (roomImgs.length > 0) return roomImgs;
     const svcMedia = Array.isArray(service.media)
-      ? service.media.map((m) => m.url).filter(Boolean)
+      ? service.media.map((m) => resolveMediaUrl(m.url)).filter(Boolean)
       : [];
     if (svcMedia.length > 0) return svcMedia;
-    if (service.cover_image) return [service.cover_image];
+    const resolvedCover = resolveMediaUrl(service.cover_image);
+    if (resolvedCover) return [resolvedCover];
     return [FALLBACK_ROOM_IMAGE];
   }, [room.images, service.media, service.cover_image]);
 
   const amenities = Array.isArray(room.amenities) ? room.amenities : [];
   const availableCount = room.inventory ?? room.total_rooms ?? 0;
   const price = Number(room.base_price || service.base_price || 0);
+  const hasDepositPolicy =
+    Array.isArray(service?.policies) &&
+    service.policies.some((p) => /đặt cọc giữ chỗ 30%/i.test(p.name || ""));
   const depositAmount = Math.round(price * 0.3);
 
   const handleSelectRoom = () => {
@@ -189,9 +196,11 @@ export default function RoomTypeDetailScreen({ navigation, route }) {
             <AppText style={styles.priceValue}>{formatCurrencyVnd(price)}</AppText>
             <AppText style={styles.priceUnit}>/đêm</AppText>
           </View>
-          <AppText style={styles.depositHint}>
-            Cọc trước 30%: {formatCurrencyVnd(depositAmount)}
-          </AppText>
+          {hasDepositPolicy ? (
+            <AppText style={styles.depositHint}>
+              Cọc trước 30%: {formatCurrencyVnd(depositAmount)}
+            </AppText>
+          ) : null}
         </View>
 
         <Pressable
