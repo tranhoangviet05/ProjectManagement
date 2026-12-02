@@ -55,6 +55,9 @@ export default function ServiceDetailGallery({ media = [], coverImage, serviceNa
         )}
       />
 
+      {/* Lớp phủ tối nhẹ phía trên để nút nổi dễ nhìn */}
+      <View style={styles.topScrim} pointerEvents="none" />
+
       {/* Thanh nút điều hướng nổi */}
       <View style={[styles.topActions, { top: Math.max(insets.top, 12) + 4 }]}>
         <Pressable
@@ -96,6 +99,14 @@ const styles = StyleSheet.create({
   slideImage: {
     width: SCREEN_WIDTH,
     height: GALLERY_HEIGHT,
+  },
+  topScrim: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 100,
+    backgroundColor: "rgba(15, 23, 42, 0.25)",
   },
   topActions: {
     position: "absolute",

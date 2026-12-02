@@ -134,6 +134,7 @@ export default function ServiceDetailScreen({ navigation, route }) {
   }, [service, selectedDateId]);
 
   const baseEffectivePrice = useMemo(() => {
+  const effectivePrice = useMemo(() => {
     if (selectedSlot?.price_override) return Number(selectedSlot.price_override);
     if (isAccommodation && selectedRoom?.base_price) return Number(selectedRoom.base_price);
     return Number(service?.base_price || 0);

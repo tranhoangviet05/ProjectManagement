@@ -2,7 +2,14 @@ import React, { useMemo, useState } from "react";
 import { Dimensions, FlatList, Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { ArrowLeft, BedDouble, CheckCircle2, Sparkles, Users } from "lucide-react-native";
+import {
+  ArrowLeft,
+  BedDouble,
+  CheckCircle2,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react-native";
 import AppText from "../../../components/common/AppText";
 import { resolveMediaUrl } from "../../../lib/apiClient";
 import { colors, radius, spacing, touchTarget } from "../../../theme/tokens";
@@ -85,6 +92,8 @@ export default function RoomTypeDetailScreen({ navigation, route }) {
             )}
           />
 
+          <View style={styles.topScrim} pointerEvents="none" />
+
           <Pressable
             onPress={() => navigation.goBack()}
             style={[styles.backBtn, { top: Math.max(insets.top, 12) + 4 }]}
@@ -164,6 +173,18 @@ export default function RoomTypeDetailScreen({ navigation, route }) {
               </AppText>
             )}
           </View>
+
+          {/* Chính sách Cọc an toàn 30% Escrow */}
+          <View style={styles.escrowCard}>
+            <ShieldCheck size={20} color="#059669" />
+            <View style={{ flex: 1, gap: 3 }}>
+              <AppText style={styles.escrowTitle}>Chính sách Cọc an toàn 30% (Escrow)</AppText>
+              <AppText style={styles.escrowDesc}>
+                Giữ phòng ngay chỉ với {formatCurrencyVnd(depositAmount)} (30% giá phòng). Số tiền
+                này được bảo vệ an toàn đến khi bạn quét mã QR check-in thành công.
+              </AppText>
+            </View>
+          </View>
         </View>
       </ScrollView>
 
@@ -208,6 +229,14 @@ const styles = StyleSheet.create({
   slideImage: {
     width: SCREEN_WIDTH,
     height: GALLERY_HEIGHT,
+  },
+  topScrim: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 92,
+    backgroundColor: "rgba(15, 23, 42, 0.25)",
   },
   backBtn: {
     position: "absolute",
