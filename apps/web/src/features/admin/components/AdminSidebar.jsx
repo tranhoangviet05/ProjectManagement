@@ -11,6 +11,8 @@ import {
   Compass,
   Menu,
   X,
+  ReceiptText,
+  Sparkles,
 } from "lucide-react";
 import Typography from "../../../components/ui/Typography";
 import { useAuth } from "../../../hooks/useAuth";
@@ -40,10 +42,22 @@ const ADMIN_NAV_LINKS = [
     icon: Users,
   },
   {
+    id: "bookings",
+    label: "Đơn đặt chỗ & Đối soát",
+    path: "/admin/bookings",
+    icon: ReceiptText,
+  },
+  {
     id: "coupons",
     label: "Mã ưu đãi toàn sàn",
     path: "/admin/coupons",
     icon: TicketPercent,
+  },
+  {
+    id: "campaigns",
+    label: "Chương trình khuyến mãi",
+    path: "/admin/campaigns",
+    icon: Sparkles,
   },
   {
     id: "reports",
