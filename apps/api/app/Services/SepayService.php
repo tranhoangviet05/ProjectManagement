@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\BookingUpdated;
 use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Service;
@@ -12,7 +13,8 @@ use Illuminate\Validation\ValidationException;
 class SepayService
 {
     public function __construct(
-        private readonly BookingService $bookingService
+        private readonly BookingService $bookingService,
+        private readonly ProviderWalletService $providerWalletService
     ) {}
 
     /**
@@ -153,16 +155,9 @@ class SepayService
     public function handleWebhook(array $payload): array
     {
         $transferType = strtolower(trim((string) ($payload['transferType'] ?? '')));
-        if ($transferType !== 'in') {
-            return [
-                'processed' => false,
-                'ignored' => true,
-                'reason' => 'not_incoming_transfer',
-            ];
-        }
-
         $configuredAccount = trim((string) config('services.sepay.account_number', ''));
         $incomingAccount = trim((string) ($payload['accountNumber'] ?? ''));
+
         if ($configuredAccount !== '' && $incomingAccount !== '' && $incomingAccount !== $configuredAccount) {
             return [
                 'processed' => false,
@@ -174,8 +169,35 @@ class SepayService
         $sepayId = $payload['id'] ?? null;
         $referenceCode = trim((string) ($payload['referenceCode'] ?? ''));
         $transferAmount = (float) ($payload['transferAmount'] ?? 0);
+        $searchText = strtoupper(trim((string) (($payload['code'] ?? '').' '.($payload['content'] ?? '').' '.($payload['description'] ?? ''))));
 
-        $searchText = strtoupper(trim((string) (($payload['code'] ?? '').' '.($payload['content'] ?? ''))));
+        // 1. Chiều tiền ra ('out') -> Tự động đối soát chi trả lệnh rút tiền của Nhà cung cấp (WD...)
+        if ($transferType === 'out') {
+            if (! preg_match('/(?:^|[^A-Z0-9]|RUT)(WD[A-Z0-9]{6,24})(?:$|[^A-Z0-9])/', $searchText, $wdMatches)) {
+                return [
+                    'processed' => false,
+                    'ignored' => true,
+                    'reason' => 'not_incoming_transfer',
+                ];
+            }
+
+            return $this->providerWalletService->markPaidBySepayWebhook(
+                $wdMatches[1],
+                $transferAmount,
+                $referenceCode,
+                $sepayId
+            );
+        }
+
+        // 2. Chiều tiền vào ('in') -> Thanh toán cọc đơn đặt chỗ (STB...)
+        if ($transferType !== 'in') {
+            return [
+                'processed' => false,
+                'ignored' => true,
+                'reason' => 'unsupported_transfer_type',
+            ];
+        }
+
         if (! preg_match('/\b(STB[A-Z0-9]{6,24})\b/', $searchText, $matches)) {
             return [
                 'processed' => false,
@@ -186,7 +208,7 @@ class SepayService
 
         $normalizedCode = $matches[1];
 
-        return DB::transaction(function () use ($payload, $sepayId, $referenceCode, $transferAmount, $normalizedCode) {
+        $result = DB::transaction(function () use ($payload, $sepayId, $referenceCode, $transferAmount, $normalizedCode) {
             // 1. Idempotency check theo sepay_id (chống xử lý trùng khi Sepay retry)
             if ($sepayId !== null && $sepayId !== '') {
                 $alreadyPaidBySepayId = Payment::query()
@@ -307,6 +329,11 @@ class SepayService
                 Service::where('id', $booking->service_id)->increment('total_bookings');
             }
 
+            // 7. Tạm khóa tiền cọc vào locked_balance ví Provider (Escrow) nếu module Escrow đã được cài
+            if (class_exists(EscrowService::class)) {
+                app(EscrowService::class)->lockDepositOnPayment($booking);
+            }
+
             return [
                 'processed' => true,
                 'already_processed' => false,
@@ -314,8 +341,23 @@ class SepayService
                 'booking_code' => $booking->booking_code,
                 'booking_status' => 'confirmed',
                 'amount' => $transferAmount,
+                '_booking_model' => $booking->fresh(),
             ];
         });
+
+        if (! empty($result['processed']) && empty($result['already_processed']) && ! empty($result['_booking_model'])) {
+            try {
+                BookingUpdated::dispatch($result['_booking_model'], 'confirmed');
+            } catch (\Throwable $e) {
+                Log::warning('Không thể phát sự kiện realtime BookingUpdated (confirmed): '.$e->getMessage(), [
+                    'booking_code' => $result['booking_code'] ?? null,
+                ]);
+            }
+        }
+
+        unset($result['_booking_model']);
+
+        return $result;
     }
 
     /**
