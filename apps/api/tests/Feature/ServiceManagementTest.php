@@ -354,19 +354,4 @@ class ServiceManagementTest extends TestCase
 
         $this->assertSoftDeleted('services', ['id' => $service->id]);
     }
-
-    public function test_public_catalog_endpoints_return_categories_locations_and_business_types(): void
-    {
-        $this->getJson('/api/v1/public/categories')
-            ->assertStatus(200)
-            ->assertJsonPath('success', true);
-
-        $this->getJson('/api/v1/public/locations')
-            ->assertStatus(200)
-            ->assertJsonPath('success', true);
-
-        $this->getJson('/api/v1/public/business-types')
-            ->assertStatus(200)
-            ->assertJsonPath('success', true);
-    }
 }

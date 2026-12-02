@@ -64,6 +64,22 @@ export default function RootNavigator() {
         component={BookingDetailScreen}
         options={{ headerShown: false }}
       />
+      <Stack.Screen
+        name="SepayPayment"
+        component={SepayPaymentScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="PaymentSuccess"
+        component={PaymentSuccessScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="SocialApp"
+        component={SocialAppScreen}
+        options={{ headerShown: false, animation: "slide_from_right" }}
+      />
       <Stack.Screen name="Auth" component={AuthScreen} />
     </Stack.Navigator>
   );
