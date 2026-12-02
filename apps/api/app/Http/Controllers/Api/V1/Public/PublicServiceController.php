@@ -245,6 +245,7 @@ class PublicServiceController extends Controller
             ->where('status', ServiceStatus::Active->value)
             ->whereHas('provider', fn ($p) => $p->where('status', ProviderStatus::Approved->value))
             ->with([
+<<<<<<< HEAD
                 'location:id,name,slug,parent_id',
                 'location.parent:id,name,slug',
                 'category:id,name,slug',
@@ -261,6 +262,18 @@ class PublicServiceController extends Controller
                 'promotions.holidayCampaign',
             ])
             ->withCount('reviews')
+=======
+                'location:id,name,slug',
+                'category:id,name,slug',
+                'provider:id,business_name,phone,address',
+                'media',
+                'schedules',
+                'roomTypes',
+                'availability' => fn ($q) => $q->where('available_date', '>=', now()->toDateString())
+                    ->orderBy('available_date')
+                    ->limit(30),
+            ])
+>>>>>>> 65b687a (feat(api): bo sung public discovery api cho dich vu va bai dang noi bat)
             ->find($id);
 
         if (! $service) {
@@ -271,17 +284,24 @@ class PublicServiceController extends Controller
         }
 
         $cover = $service->media->firstWhere('is_cover', true) ?? $service->media->first();
+<<<<<<< HEAD
         $activePromotion = $this->resolveActivePromotion($service);
+=======
+>>>>>>> 65b687a (feat(api): bo sung public discovery api cho dich vu va bai dang noi bat)
 
         return response()->json([
             'success' => true,
             'data' => array_merge($service->toArray(), [
+<<<<<<< HEAD
                 'base_price' => (float) $service->base_price,
                 'rating_avg' => (float) ($service->rating_avg ?? 0),
                 'reviews_count' => (int) ($service->reviews_count ?? 0),
                 'total_bookings' => (int) ($service->total_bookings ?? 0),
                 'cover_image' => $cover?->url,
                 'active_promotion' => $activePromotion,
+=======
+                'cover_image' => $cover?->url,
+>>>>>>> 65b687a (feat(api): bo sung public discovery api cho dich vu va bai dang noi bat)
             ]),
         ]);
     }

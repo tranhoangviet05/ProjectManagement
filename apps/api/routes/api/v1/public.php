@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Media\MediaController;
 use App\Http\Controllers\Api\V1\Public\CatalogController;
+use App\Http\Controllers\Api\V1\Public\PublicPostController;
 use App\Http\Controllers\Api\V1\Public\PublicServiceController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,7 +38,7 @@ Route::prefix('media')->middleware('firebase.auth')->group(function () {
     Route::get('/private/{path}', [MediaController::class, 'showPrivate'])->where('path', '.*');
 });
 
-// ── Public Catalog Endpoints ──────────────────────────────────────
+// ── Public Catalog & Discovery Endpoints ──────────────────────────
 Route::prefix('public')->group(function () {
     Route::get('/categories', [CatalogController::class, 'categories']);
     Route::get('/locations', [CatalogController::class, 'locations']);
