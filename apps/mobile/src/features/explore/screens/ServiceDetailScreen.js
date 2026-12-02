@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -19,7 +19,7 @@ import {
 import AppText from "../../../components/common/AppText";
 import Skeleton from "../../../components/common/Skeleton";
 import { colors, radius, spacing, touchTarget } from "../../../theme/tokens";
-import { useAuth } from "../../../hooks/useAuth";
+import { echo } from "../../../lib/echo";
 import exploreService from "../services/exploreService";
 import {
   formatCurrencyVnd,
@@ -64,7 +64,6 @@ function formatSlotDate(isoDate) {
  */
 export default function ServiceDetailScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
-  const { isAuthenticated } = useAuth();
 
   const initialPreview = route?.params?.tour || null;
   const serviceId = route?.params?.serviceId || initialPreview?.id;
@@ -113,12 +112,36 @@ export default function ServiceDetailScreen({ navigation, route }) {
   }, [loadDetail]);
 
   useEffect(() => {
+    if (!serviceId) return undefined;
+
+    const channelName = `service.${serviceId}.reviews`;
+    const channel = echo.channel(channelName);
+
+    channel.listen(".review.updated", () => {
+      loadDetail();
+    });
+
+    return () => {
+      echo.leaveChannel(channelName);
+    };
+  }, [serviceId, loadDetail]);
+
+  useEffect(() => {
     if (route?.params?.selectedRoomId) {
       setSelectedRoomId(route.params.selectedRoomId);
     }
   }, [route?.params?.selectedRoomId]);
 
   const isAccommodation = service?.type === "hotel" || service?.type === "homestay";
+  const isTrainService =
+    service?.type === "train" ||
+    String(service?.category?.slug || "")
+      .toLowerCase()
+      .includes("tau") ||
+    String(service?.category?.name || "")
+      .toLowerCase()
+      .includes("vé tàu");
+  const showAvailabilitySection = service?.type === "tour" || isTrainService;
   const hasDepositPolicy =
     Array.isArray(service?.policies) &&
     service.policies.some((p) => /đặt cọc giữ chỗ 30%/i.test(p.name || ""));
@@ -134,7 +157,6 @@ export default function ServiceDetailScreen({ navigation, route }) {
   }, [service, selectedDateId]);
 
   const baseEffectivePrice = useMemo(() => {
-  const effectivePrice = useMemo(() => {
     if (selectedSlot?.price_override) return Number(selectedSlot.price_override);
     if (isAccommodation && selectedRoom?.base_price) return Number(selectedRoom.base_price);
     return Number(service?.base_price || 0);
@@ -155,28 +177,11 @@ export default function ServiceDetailScreen({ navigation, route }) {
   }, [baseEffectivePrice, activePromotion]);
 
   const handleBookNow = () => {
-    if (!isAuthenticated) {
-      Alert.alert(
-        "Đăng nhập để đặt chỗ",
-        "Hãy đăng nhập tài khoản Du khách để tiến hành giữ chỗ và nhận mã vé QR.",
-        [
-          { text: "Để sau", style: "cancel" },
-          {
-            text: "Đăng nhập ngay",
-            onPress: () => navigation.navigate("Auth", { initialMode: "login" }),
-          },
-        ],
-      );
-      return;
-    }
-
-    const depositNote = hasDepositPolicy
-      ? `\n• Tiền cọc giữ chỗ 30% (Escrow): ${formatCurrencyVnd(Math.round(effectivePrice * 0.3))}`
-      : "";
-    Alert.alert(
-      "Xác nhận giữ chỗ (Sprint 3)",
-      `Dịch vụ: ${service?.name || service?.title}\n• Giá áp dụng: ${formatCurrencyVnd(effectivePrice)} / ${formatPriceUnit(service?.price_unit, service?.type)}${depositNote}\n\nTính năng tạo đơn & thanh toán Sepay sẽ được kích hoạt ở Sprint 3.`,
-    );
+    navigation.navigate("BookingCheckout", {
+      service,
+      selectedRoom,
+      selectedSlot,
+    });
   };
 
   if (loading && !service) {
@@ -321,7 +326,7 @@ export default function ServiceDetailScreen({ navigation, route }) {
           {/* Tiện nghi & Dịch vụ Bao gồm / Không bao gồm */}
           {amenities.length > 0 || includes.length > 0 || excludes.length > 0 ? (
             <View style={styles.sectionCard}>
-              <AppText style={styles.sectionTitle}>Tiện ích & Chính sách dịch vụ</AppText>
+              <AppText style={styles.sectionTitle}>Tiện nghi dịch vụ</AppText>
 
               {amenities.length > 0 ? (
                 <View style={styles.chipsWrap}>
@@ -436,8 +441,8 @@ export default function ServiceDetailScreen({ navigation, route }) {
             </View>
           ) : null}
 
-          {/* Lịch trống & Giá theo ngày */}
-          {availability.length > 0 ? (
+          {/* Lịch trống & Giá theo ngày (chỉ hiển thị cho Giải trí/Tour và Vé tàu) */}
+          {showAvailabilitySection && availability.length > 0 ? (
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderInline}>
                 <Calendar size={17} color={colors.brandPrimary} />

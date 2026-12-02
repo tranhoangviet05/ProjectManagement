@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Api\V1\Provider;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Services\BookingService;
+use App\Services\EscrowService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ProviderBookingController extends Controller
 {
+    public function __construct(
+        private readonly BookingService $bookingService
+    ) {}
+
     /**
      * GET /api/v1/provider/bookings
      * Danh sách đơn đặt chỗ thuộc các dịch vụ của Nhà cung cấp hiện tại.
@@ -24,9 +29,7 @@ class ProviderBookingController extends Controller
             ], 403);
         }
 
-        if (class_exists(BookingService::class)) {
-            app(BookingService::class)->expireStaleHolds();
-        }
+        $this->bookingService->expireStaleHolds();
 
         $status = trim((string) $request->query('status', 'all'));
         $search = trim((string) $request->query('q', ''));
@@ -74,47 +77,40 @@ class ProviderBookingController extends Controller
 
         $paginated = $listQuery->paginate($perPage);
 
-        $items = $paginated->getCollection()->map(function (Booking $b) {
-            $startDate = $b->start_date ?? $b->check_in_date;
-            $endDate = $b->end_date ?? $b->check_out_date;
-            $quantity = (int) ($b->quantity ?? (($b->num_adults ?? 1) + ($b->num_children ?? 0)));
-            $depositRate = (int) ($b->deposit_rate ?? 100);
-            $depositAmount = (float) ($b->deposit_amount ?? $b->total_amount);
-            $remainingAmount = (float) ($b->remaining_amount ?? 0);
-
-            return [
-                'id' => $b->id,
-                'booking_code' => $b->booking_code,
-                'status' => $b->status,
-                'checked_in_at' => $b->checked_in_at?->toIso8601String(),
-                'payment_expires_at' => $b->payment_expires_at?->toIso8601String(),
-                'start_date' => $startDate?->format('Y-m-d'),
-                'end_date' => $endDate?->format('Y-m-d'),
-                'quantity' => $quantity,
-                'duration_units' => (int) ($b->duration_units ?? 1),
-                'total_amount' => (float) $b->total_amount,
-                'deposit_rate' => $depositRate,
-                'deposit_amount' => $depositAmount,
-                'remaining_amount' => $remainingAmount,
-                'contact_name' => $b->contact_name,
-                'contact_phone' => $b->contact_phone,
-                'contact_email' => $b->contact_email,
-                'created_at' => $b->created_at?->toIso8601String(),
-                'service' => $b->service ? [
-                    'id' => $b->service->id,
-                    'name' => $b->service->name,
-                    'type' => $b->service->type,
-                ] : null,
-                'room_type' => $b->roomType ? [
-                    'id' => $b->roomType->id,
-                    'name' => $b->roomType->name,
-                ] : null,
-                'latest_payment' => $b->latestPayment,
-            ];
-        })->values();
+        $items = $paginated->getCollection()->map(fn (Booking $b) => [
+            'id' => $b->id,
+            'booking_code' => $b->booking_code,
+            'status' => $b->status,
+            'checked_in_at' => $b->checked_in_at?->toIso8601String(),
+            'checkout_requested_at' => $b->checkout_requested_at?->toIso8601String(),
+            'payment_expires_at' => $b->payment_expires_at?->toIso8601String(),
+            'start_date' => $b->start_date?->format('Y-m-d'),
+            'end_date' => $b->end_date?->format('Y-m-d'),
+            'quantity' => $b->quantity,
+            'duration_units' => $b->duration_units,
+            'total_amount' => (float) $b->total_amount,
+            'deposit_rate' => (int) $b->deposit_rate,
+            'deposit_amount' => (float) $b->deposit_amount,
+            'remaining_amount' => (float) $b->remaining_amount,
+            'contact_name' => $b->contact_name,
+            'contact_phone' => $b->contact_phone,
+            'contact_email' => $b->contact_email,
+            'created_at' => $b->created_at?->toIso8601String(),
+            'service' => $b->service ? [
+                'id' => $b->service->id,
+                'name' => $b->service->name,
+                'type' => $b->service->type,
+            ] : null,
+            'room_type' => $b->roomType ? [
+                'id' => $b->roomType->id,
+                'name' => $b->roomType->name,
+            ] : null,
+            'latest_payment' => $b->latestPayment,
+        ])->values();
 
         return response()->json([
             'success' => true,
+            'provider_id' => $provider->id,
             'counts' => $counts,
             'data' => $items,
             'meta' => [
@@ -139,25 +135,18 @@ class ProviderBookingController extends Controller
             ], 403);
         }
 
-        if (class_exists(BookingService::class)) {
-            app(BookingService::class)->expireStaleHolds();
-        }
-
-        $relations = [
-            'service:id,name,type,address,price_unit',
-            'roomType:id,name,rank',
-            'coupon:id,code',
-            'payments',
-        ];
-
-        if (method_exists(Booking::class, 'servicePromotion')) {
-            $relations[] = 'servicePromotion.holidayCampaign:id,name';
-        }
+        $this->bookingService->expireStaleHolds();
 
         $booking = Booking::query()
             ->where('id', $id)
             ->where('provider_id', $provider->id)
-            ->with($relations)
+            ->with([
+                'service:id,name,type,address,price_unit',
+                'roomType:id,name,rank',
+                'coupon:id,code',
+                'servicePromotion.holidayCampaign:id,name',
+                'payments',
+            ])
             ->first();
 
         if (! $booking) {
@@ -169,18 +158,81 @@ class ProviderBookingController extends Controller
 
         $booking->makeHidden(['qr_checkin_token']);
 
-        $payload = $booking->toArray();
-        $payload['start_date'] = $payload['start_date'] ?? ($booking->check_in_date?->format('Y-m-d'));
-        $payload['end_date'] = $payload['end_date'] ?? ($booking->check_out_date?->format('Y-m-d'));
-        $payload['quantity'] = $payload['quantity'] ?? (($booking->num_adults ?? 1) + ($booking->num_children ?? 0));
-        $payload['duration_units'] = $payload['duration_units'] ?? 1;
-        $payload['deposit_rate'] = $payload['deposit_rate'] ?? 100;
-        $payload['deposit_amount'] = $payload['deposit_amount'] ?? (float) $booking->total_amount;
-        $payload['remaining_amount'] = $payload['remaining_amount'] ?? 0;
+        return response()->json([
+            'success' => true,
+            'data' => $booking,
+        ]);
+    }
+
+    /**
+     * POST /api/v1/provider/bookings/check-in
+     * Quét mã QR vé điện tử của khách -> Check-in & tự động giải phóng cọc Escrow vào ví.
+     */
+    public function checkInByQr(Request $request): JsonResponse
+    {
+        $provider = $request->user()?->providerProfile;
+        if (! $provider) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tài khoản chưa có hồ sơ Nhà cung cấp.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'qr_data' => ['required', 'string', 'max:500'],
+        ]);
+
+        if (! class_exists(EscrowService::class)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Module Escrow chưa được kích hoạt.',
+            ], 503);
+        }
+
+        $result = app(EscrowService::class)->checkInByQr($provider, $validated['qr_data']);
+        $booking = $result['booking'];
+        $booking->makeHidden(['qr_checkin_token']);
 
         return response()->json([
             'success' => true,
-            'data' => $payload,
+            'message' => $result['released_amount'] > 0
+                ? 'Check-in thành công! Tiền cọc Escrow đã được giải phóng vào ví khả dụng.'
+                : 'Check-in thành công!',
+            'data' => [
+                'booking' => $booking,
+                'released_amount' => $result['released_amount'],
+            ],
+        ]);
+    }
+
+    /**
+     * POST /api/v1/provider/bookings/{id}/complete
+     * Nhà cung cấp xác nhận hoàn thành chuyến đi / trả phòng -> Chuyển đơn sang completed.
+     */
+    public function complete(Request $request, int $id): JsonResponse
+    {
+        $provider = $request->user()?->providerProfile;
+        if (! $provider) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tài khoản chưa có hồ sơ Nhà cung cấp dịch vụ.',
+            ], 403);
+        }
+
+        $booking = Booking::where('id', $id)->where('provider_id', $provider->id)->first();
+        if (! $booking) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Không tìm thấy đơn đặt chỗ thuộc cơ sở của bạn.',
+            ], 404);
+        }
+
+        $completed = $this->bookingService->completeBookingByProvider($provider, $booking);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Đã xác nhận hoàn thành chuyến đi! Du khách đã có thể gửi đánh giá dịch vụ.',
+            'data' => $completed,
         ]);
     }
 }

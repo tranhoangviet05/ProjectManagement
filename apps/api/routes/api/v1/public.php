@@ -50,6 +50,7 @@ Route::prefix('public')->group(function () {
     Route::get('/campaigns', [CatalogController::class, 'campaigns']);
     Route::get('/services', [PublicServiceController::class, 'index']);
     Route::get('/services/{id}', [PublicServiceController::class, 'show'])->whereNumber('id');
+    Route::get('/services/{id}/reviews', [PublicServiceController::class, 'reviews'])->whereNumber('id');
     Route::get('/posts/featured', [PublicPostController::class, 'featured']);
 
     // Đặt chỗ & Tra cứu không cần đăng nhập (Guest Checkout - Task #22 & #25)

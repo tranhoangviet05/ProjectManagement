@@ -16,6 +16,7 @@ import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
 import AdminBookingsPage from "../features/admin/pages/AdminBookingsPage";
 import ProviderDashboardPage from "../features/provider/pages/ProviderDashboardPage";
 import ProviderBookingsPage from "../features/provider/pages/ProviderBookingsPage";
+import ProviderReviewsPage from "../features/provider/pages/ProviderReviewsPage";
 import ProviderProfilePage from "../features/provider/pages/ProviderProfilePage";
 import ServiceManagementPage from "../features/provider/pages/ServiceManagementPage";
 import ProviderCampaignsPage from "../features/provider/pages/ProviderCampaignsPage";
@@ -322,6 +323,16 @@ export default function AppRouter() {
           element={
             <ProtectedRoute allowedRoles={["provider", "admin"]}>
               <ProviderBookingsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 3d. Quản lý Đánh giá từ du khách (EPIC #31) */}
+        <Route
+          path="/provider/reviews"
+          element={
+            <ProtectedRoute allowedRoles={["provider", "admin"]}>
+              <ProviderReviewsPage />
             </ProtectedRoute>
           }
         />
