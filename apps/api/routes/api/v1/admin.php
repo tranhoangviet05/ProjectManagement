@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AdminBookingController;
 use App\Http\Controllers\Api\V1\Admin\AdminBusinessTypeController;
 use App\Http\Controllers\Api\V1\Admin\AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\AdminCouponController;
+use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminHolidayCampaignController;
 use App\Http\Controllers\Api\V1\Admin\AdminKycController;
 use App\Http\Controllers\Api\V1\Admin\AdminLocationController;
@@ -95,4 +97,12 @@ Route::prefix('campaigns')->group(function () {
     Route::put('/{id}', [AdminHolidayCampaignController::class, 'update']);
     Route::post('/{id}/reopen', [AdminHolidayCampaignController::class, 'reopen']);
     Route::delete('/{id}', [AdminHolidayCampaignController::class, 'destroy']);
+});
+
+// Phân hệ Tổng quan Vận hành & Giám sát Đơn đặt chỗ / Đối soát Ví (Task #56)
+Route::get('/dashboard', [AdminDashboardController::class, 'overview']);
+Route::get('/dashboard/chart', [AdminDashboardController::class, 'chart']);
+Route::prefix('bookings')->group(function () {
+    Route::get('/', [AdminBookingController::class, 'index']);
+    Route::get('/{id}', [AdminBookingController::class, 'show']);
 });
