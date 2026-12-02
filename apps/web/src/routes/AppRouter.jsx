@@ -10,6 +10,7 @@ import AdminProviderKycPage from "../features/admin/pages/AdminProviderKycPage";
 import AdminServiceModerationPage from "../features/admin/pages/AdminServiceModerationPage";
 import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
 import AdminCouponsPage from "../features/admin/pages/AdminCouponsPage";
+import AdminCampaignsPage from "../features/admin/pages/AdminCampaignsPage";
 import AdminSettingsPage from "../features/admin/pages/AdminSettingsPage";
 import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
 import AdminBookingsPage from "../features/admin/pages/AdminBookingsPage";
@@ -211,6 +212,16 @@ export default function AppRouter() {
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <AdminCouponsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 5b. Chương trình khuyến mãi ngày lễ (Task #67) */}
+        <Route
+          path="/admin/campaigns"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminCampaignsPage />
             </ProtectedRoute>
           }
         />
