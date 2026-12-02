@@ -78,6 +78,11 @@ export default function RootNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="SocialApp"
+        component={SocialAppScreen}
+        options={{ headerShown: false, animation: "slide_from_right" }}
+      />
       <Stack.Screen name="Auth" component={AuthScreen} />
     </Stack.Navigator>
   );
