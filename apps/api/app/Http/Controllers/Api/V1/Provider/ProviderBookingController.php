@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Provider;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Services\BookingService;
+use App\Services\EscrowService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -13,6 +14,7 @@ class ProviderBookingController extends Controller
     public function __construct(
         private readonly BookingService $bookingService
     ) {}
+
     /**
      * GET /api/v1/provider/bookings
      * Danh sách đơn đặt chỗ thuộc các dịch vụ của Nhà cung cấp hiện tại.
@@ -180,14 +182,14 @@ class ProviderBookingController extends Controller
             'qr_data' => ['required', 'string', 'max:500'],
         ]);
 
-        if (! class_exists(\App\Services\EscrowService::class)) {
+        if (! class_exists(EscrowService::class)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Module Escrow chưa được kích hoạt.',
             ], 503);
         }
 
-        $result = app(\App\Services\EscrowService::class)->checkInByQr($provider, $validated['qr_data']);
+        $result = app(EscrowService::class)->checkInByQr($provider, $validated['qr_data']);
         $booking = $result['booking'];
         $booking->makeHidden(['qr_checkin_token']);
 

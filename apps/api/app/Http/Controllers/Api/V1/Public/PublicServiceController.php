@@ -19,6 +19,7 @@ class PublicServiceController extends Controller
         private readonly BookingService $bookingService,
         private readonly ReviewService $reviewService
     ) {}
+
     private function resolveActivePromotion(Service $service): ?array
     {
         $now = now();
