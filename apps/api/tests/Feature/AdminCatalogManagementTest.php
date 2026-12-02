@@ -99,7 +99,7 @@ class AdminCatalogManagementTest extends TestCase
                 'icon' => 'trees',
                 'icon_url' => 'https://example.com/eco.png',
                 'description' => 'Khám phá rừng nguyên sinh và biển đảo.',
-                'applicable_types' => ['tour']
+                'applicable_types' => ['tour'],
             ]);
 
         $catRes->assertStatus(201)->assertJsonPath('data.slug', 'du-lich-sinh-thai');
