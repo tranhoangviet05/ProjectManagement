@@ -219,8 +219,6 @@ export default function AppRouter() {
         />
 
         {/* 5b. Chương trình khuyến mãi ngày lễ (Task #67) */}
-<<<<<<< HEAD
-=======
         <Route
           path="/admin/campaigns"
           element={
@@ -229,7 +227,6 @@ export default function AppRouter() {
             </ProtectedRoute>
           }
         />
->>>>>>> origin/main
 
         {/* 6. Cấu hình Hệ thống: Điểm đến, Danh mục, Loại hình (Task #54) */}
         <Route
@@ -252,10 +249,6 @@ export default function AppRouter() {
         />
 
         {/* 8. Giám sát Đơn đặt chỗ & Đối soát Ví (Task #56) */}
-<<<<<<< HEAD
-
-        {/* 9. Chi trả & Đối soát Rút tiền Nhà cung cấp dịch vụ (Task #30) */}
-=======
         <Route
           path="/admin/bookings"
           element={
@@ -264,7 +257,6 @@ export default function AppRouter() {
             </ProtectedRoute>
           }
         />
->>>>>>> origin/main
 
         {/* Route mặc định cho /admin -> Chuyển về /admin/dashboard */}
         <Route

@@ -86,5 +86,3 @@ Route::prefix('reviews')->group(function () {
     Route::get('/', [ProviderReviewController::class, 'index']);
     Route::post('/{id}/reply', [ProviderReviewController::class, 'reply'])->whereNumber('id');
 });
-=======
->>>>>>> origin/main
