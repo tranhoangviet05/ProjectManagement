@@ -45,17 +45,10 @@ Route::prefix('public')->group(function () {
     Route::get('/categories', [CatalogController::class, 'categories']);
     Route::get('/locations', [CatalogController::class, 'locations']);
     Route::get('/business-types', [CatalogController::class, 'businessTypes']);
-    Route::get('/amenities', [CatalogController::class, 'amenities']);
-    Route::get('/inclusions', [CatalogController::class, 'inclusions']);
     Route::get('/policies', [CatalogController::class, 'policies']);
     Route::get('/campaigns', [CatalogController::class, 'campaigns']);
-    Route::get('/coupons', [CatalogController::class, 'coupons']);
-
-    // Khám phá & Tìm kiếm Dịch vụ công khai (Task #19)
     Route::get('/services', [PublicServiceController::class, 'index']);
-    Route::get('/services/{id}', [PublicServiceController::class, 'show']);
-
-    // Bài đăng cộng đồng nổi bật (Task #19)
+    Route::get('/services/{id}', [PublicServiceController::class, 'show'])->whereNumber('id');
     Route::get('/posts/featured', [PublicPostController::class, 'featured']);
 
     // Đặt chỗ & Tra cứu không cần đăng nhập (Guest Checkout - Task #22 & #25)
